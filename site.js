@@ -86,73 +86,66 @@
       const products = {
         cicho: {
           title: 'Cicho',
-          tagline: 'Find places to work nearby',
           icon: 'cicho.png',
           desc: 'For remote workers and digital nomads. Discover spots with reliable wifi, power outlets, and the right noise level within 5km of where you are.',
-          meta: ['iOS', 'Live', 'App Store'],
+          meta: 'iOS app',
           action: 'View on App Store →',
           href: 'https://apps.apple.com/pl/app/cicho/id6765781671'
         },
         ozaio: {
           title: 'Ozaio',
-          tagline: 'A tiny zen space',
           icon: 'ozaio.png',
           desc: 'Short pauses, a quiet inner garden, and a few daily things to track. Made for moments when you need a soft reset during the day.',
-          meta: ['iOS', 'Live', 'App Store'],
+          meta: 'iOS app',
           action: 'View on App Store →',
           href: 'https://apps.apple.com/pl/app/ozaio/id6757318842'
         },
         neural: {
           title: 'Neural Blitz',
-          tagline: 'Fast daily brain challenges',
           icon: 'neural-blitz.png',
           desc: 'Quick logic, focus, math, word, grammar, recall, and decision games. Build your Neural Score, keep your streak alive, and climb the leaderboard.',
-          meta: ['iOS', 'Live', 'Game'],
+          meta: 'iOS game',
           action: 'View on App Store →',
           href: 'https://apps.apple.com/pl/app/neural-blitz/id6772118304'
         },
         simitci: {
           title: 'Simitçi Simülasyonu',
-          tagline: 'Istanbul street shop simulator',
           icon: 'simitci-rush-small.png',
           desc: 'A mobile Istanbul shop simulator about serving customers, managing stock, setting prices, upgrading your stand, and surviving the daily rush.',
-          meta: ['iOS', 'Live', 'Game'],
+          meta: 'iOS game',
           action: 'Open on App Store →',
           href: 'https://apps.apple.com/pl/app/simit%C3%A7i-sim%C3%BClasyonu/id6777099985'
         },
         finance: {
           title: 'Tota Finance',
-          tagline: 'Personal tracking dashboard',
           icon: 'tota-finance.png',
           desc: 'A clean web dashboard for tracking personal spending, savings goals, and net worth over time. Built for makers who want clarity without spreadsheets.',
-          meta: ['Web', 'Live', 'Dashboard'],
+          meta: 'Web dashboard',
           action: 'Open Dashboard →',
           href: 'https://tota-finance.com'
         },
         flo: {
           title: 'Flo',
-          tagline: 'Finance companion tool',
           icon: 'tota-finance.png',
           desc: 'A companion tool to Tota Finance. Currently in development and not publicly accessible yet.',
-          meta: ['Web', 'In development', 'Private'],
+          meta: 'Private beta',
           action: 'In development',
           href: ''
         },
         fornow: {
           title: 'ForNow',
-          tagline: 'A digital pocket for your Mac',
           icon: 'fornow-small.png',
           desc: 'A lightweight place to keep files, links, notes, and anything else you only need for now. Close at hand when you need it, out of the way when you do not.',
-          meta: ['macOS', 'Live', 'Mac App Store'],
+          meta: 'macOS tool',
+          store: 'Mac App Store',
           action: 'Open on Mac App Store →',
           href: 'https://apps.apple.com/pl/app/fornow/id6784813371?mt=12'
         },
         perihelix: {
           title: 'Perihelix',
-          tagline: 'One-finger orbital arcade',
           icon: 'perihelix.svg',
           desc: 'A minimalist arcade game. Hold to pull inward, release to drift outward, dodge orbital hazards, and chase cleaner runs.',
-          meta: ['iOS', 'Live', 'Game'],
+          meta: 'iOS game',
           action: 'Open on App Store →',
           href: 'https://apps.apple.com/pl/app/perihelix/id6786785305'
         }
@@ -162,9 +155,12 @@
       if (!studio) return;
       const detailPanel = studio.querySelector('.focus-panel');
       const productButtons = [...studio.querySelectorAll('button[data-product]')];
+      const categoryButtons = [...studio.querySelectorAll('[data-category]')];
+      const groups = [...studio.querySelectorAll('[data-product-group]')];
+      const productRows = [...studio.querySelectorAll('.product-tab')];
+      const lastSelected = new Map();
       const detailIcon = document.getElementById('detail-icon');
       const detailTitle = document.getElementById('detail-title');
-      const detailTagline = document.getElementById('detail-tagline');
       const detailDesc = document.getElementById('detail-desc');
       const detailMeta = document.getElementById('detail-meta');
       const detailAction = document.getElementById('detail-action');
@@ -184,7 +180,15 @@
 
       const selectProduct = (id) => {
         const product = products[id];
-        if (!product || !detailPanel || !detailIcon || !detailTitle || !detailTagline || !detailDesc || !detailMeta || !detailAction || !storeLabel) return;
+        const row = productRows.find((button) => button.dataset.product === id);
+        const category = row?.closest('[data-product-group]')?.dataset.productGroup;
+        if (!category || !product || !detailPanel || !detailIcon || !detailTitle || !detailDesc || !detailMeta || !detailAction || !storeLabel) return;
+
+        lastSelected.set(category, id);
+        groups.forEach((group) => { group.hidden = group.dataset.productGroup !== category; });
+        categoryButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.category === category));
+        });
 
         productButtons.forEach((button) => {
           const selected = button.dataset.product === id;
@@ -196,23 +200,15 @@
         detailIcon.src = product.icon;
         detailIcon.alt = '';
         detailTitle.textContent = product.title;
-        detailTagline.textContent = product.tagline;
         detailDesc.textContent = product.desc;
-
-        detailMeta.textContent = '';
-        product.meta.forEach((item) => {
-          const pill = document.createElement('span');
-          pill.className = 'meta-pill';
-          pill.textContent = item;
-          detailMeta.appendChild(pill);
-        });
+        detailMeta.textContent = product.meta;
 
         const productUrl = product.href ? new URL(product.href) : null;
         const isAppStore = productUrl?.origin === 'https://apps.apple.com';
         const hasPublicLink = isAppStore || productUrl?.origin === 'https://tota-finance.com';
         detailAction.classList.toggle('app-store-badge', isAppStore);
         if (isAppStore) {
-          const storeName = product.meta.includes('Mac App Store') ? 'Mac App Store' : 'App Store';
+          const storeName = product.store || 'App Store';
           storeLabel.textContent = storeName;
           detailAction.replaceChildren(storeIcon, storeCopy);
           detailAction.setAttribute('aria-label', `Download ${product.title} on the ${storeName}`);
@@ -231,6 +227,14 @@
           detailAction.removeAttribute('rel');
         }
       };
+
+      categoryButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const category = button.dataset.category;
+          const first = groups.find((group) => group.dataset.productGroup === category)?.querySelector('.product-tab');
+          selectProduct(lastSelected.get(category) || first?.dataset.product);
+        });
+      });
 
       productButtons.forEach((button) => {
         button.addEventListener('click', () => {
