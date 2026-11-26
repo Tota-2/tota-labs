@@ -2,16 +2,20 @@
     (() => {
       const video = document.getElementById('yt-card');
       const sidebar = document.querySelector('.sidebar');
+      const links = sidebar?.querySelector('.links');
       const main = document.querySelector('main');
       const footer = document.querySelector('.footer');
-      if (!video || !sidebar || !main || !footer) return;
+      if (!video || !links || !main || !footer) return;
       const mobile = matchMedia('(max-width: 900px)');
-      const placeVideo = () => {
-        if (mobile.matches) main.insertBefore(video, footer);
-        else sidebar.appendChild(video);
+      const placeSidebarLinks = () => {
+        if (mobile.matches) {
+          footer.before(links, video);
+        } else {
+          sidebar.append(links, video);
+        }
       };
-      mobile.addEventListener('change', placeVideo);
-      placeVideo();
+      mobile.addEventListener('change', placeSidebarLinks);
+      placeSidebarLinks();
     })();
 
     (() => {
@@ -91,7 +95,7 @@
       };
 
       const studio = document.getElementById('product-studio');
-      const productCanvas = studio?.querySelector('.product-canvas');
+      const detailPanel = studio?.querySelector('.focus-panel');
       const tabs = [...document.querySelectorAll('.product-tab')];
       const floatingApps = [...document.querySelectorAll('.floating-app')];
       const detailIcon = document.getElementById('detail-icon');
@@ -101,10 +105,9 @@
       const detailMeta = document.getElementById('detail-meta');
       const detailAction = document.getElementById('detail-action');
       const viewButtons = [...document.querySelectorAll('[data-view]')];
-      const appStoreBadgeMarkup = (storeName = 'App Store') => `
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.04 12.44c-.02-2.2 1.8-3.25 1.88-3.3-1.03-1.5-2.62-1.71-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.63 1.11 8.8.73 1.06 1.61 2.25 2.76 2.21 1.1-.04 1.52-.72 2.86-.72 1.33 0 1.72.72 2.89.7 1.19-.02 1.95-1.08 2.68-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.36-.91-2.39-3.57zM14.85 5.98c.61-.74 1.02-1.77.91-2.8-.88.04-1.95.59-2.58 1.32-.57.66-1.06 1.71-.93 2.72.98.08 1.98-.5 2.6-1.24z"/></svg>
-        <span class="app-store-copy"><small>Download on the</small><strong>${storeName}</strong></span>
-      `;
+      const storeIcon = detailAction?.querySelector('svg');
+      const storeCopy = detailAction?.querySelector('.app-store-copy');
+      const storeLabel = storeCopy?.querySelector('strong');
 
       const setView = (view) => {
         viewButtons.forEach((button) => {
@@ -117,14 +120,18 @@
 
       const selectProduct = (id) => {
         const product = products[id];
-        if (!product || !detailIcon || !detailTitle || !detailTagline || !detailDesc || !detailMeta || !detailAction) return;
+        if (!product || !detailIcon || !detailTitle || !detailTagline || !detailDesc || !detailMeta || !detailAction || !storeLabel) return;
 
         tabs.forEach((tab) => {
           const selected = tab.dataset.product === id;
           tab.classList.toggle('active', selected);
           tab.setAttribute('aria-pressed', String(selected));
         });
-        floatingApps.forEach((app) => app.classList.toggle('active', app.dataset.product === id));
+        floatingApps.forEach((app) => {
+          const selected = app.dataset.product === id;
+          app.classList.toggle('active', selected);
+          app.setAttribute('aria-pressed', String(selected));
+        });
 
         detailIcon.src = product.icon;
         detailIcon.alt = '';
@@ -144,7 +151,8 @@
         detailAction.classList.toggle('app-store-badge', isAppStore);
         if (isAppStore) {
           const storeName = product.meta.includes('Mac App Store') ? 'Mac App Store' : 'App Store';
-          detailAction.innerHTML = appStoreBadgeMarkup(storeName);
+          storeLabel.textContent = storeName;
+          detailAction.replaceChildren(storeIcon, storeCopy);
           detailAction.setAttribute('aria-label', `Download ${product.title} on the ${storeName}`);
         } else {
           detailAction.textContent = product.action;
@@ -162,23 +170,14 @@
         }
       };
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          selectProduct(tab.dataset.product);
+      [...tabs, ...floatingApps].forEach((button) => {
+        button.addEventListener('click', () => {
+          selectProduct(button.dataset.product);
           setView('focus');
-        });
-      });
-
-      floatingApps.forEach((app) => {
-        const openProduct = () => {
-          selectProduct(app.dataset.product);
-          setView('focus');
-        };
-        app.addEventListener('click', openProduct);
-        app.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            openProduct();
+          const bounds = detailPanel?.getBoundingClientRect();
+          if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
+            detailPanel.focus({ preventScroll: true });
+            detailPanel.scrollIntoView({ block: 'nearest' });
           }
         });
       });
@@ -191,17 +190,6 @@
 
       setView('focus');
       selectProduct('cicho');
-      if (studio && productCanvas && matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-        studio.addEventListener('pointermove', (event) => {
-          const bounds = studio.getBoundingClientRect();
-          const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 8;
-          const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 6;
-          productCanvas.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        });
-        studio.addEventListener('pointerleave', () => {
-          productCanvas.style.transform = '';
-        });
-      }
     })();
 
     (async () => {
@@ -231,92 +219,46 @@
       } catch (e) { /* keep static latest update fallback */ }
     })();
 
-    // Fetch the latest YouTube video through the same-origin Vercel rewrite.
-    // Falls back to the latest known published video if the feed is unavailable.
+    // The static channel link stays usable if the feed is unavailable.
     (async () => {
-      const feed = '/youtube-feed.xml';
-
-      const fallbackVideo = {
-        videoId: '6xuXSsEMf4g',
-        title: 'Money Reveals What You Obey | Future Lesson #003',
-        link: 'https://www.youtube.com/watch?v=6xuXSsEMf4g',
-        status: 'Featured video'
-      };
-
-      const renderVideo = ({ videoId, title, link, status }) => {
+      const renderVideo = ({ videoId, title, link }) => {
         const card    = document.getElementById('yt-card');
         const thumb   = document.getElementById('yt-thumb');
         const statusEl = document.getElementById('yt-status');
         const titleEl = document.getElementById('yt-title');
         if (!card || !thumb || !statusEl || !titleEl) return;
 
-        thumb.textContent = '';
         const img = document.createElement('img');
-        img.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-        img.alt = title;
+        img.alt = '';
         img.loading = 'lazy';
-
-        const playWrap = document.createElement('div');
-        playWrap.className = 'yt-play';
-        playWrap.style.position = 'absolute';
-        const playIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        playIcon.setAttribute('width', '18');
-        playIcon.setAttribute('height', '18');
-        playIcon.setAttribute('viewBox', '0 0 24 24');
-        playIcon.setAttribute('fill', '#fff');
-        const playPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        playPath.setAttribute('d', 'M8 5v14l11-7z');
-        playIcon.appendChild(playPath);
-        playWrap.appendChild(playIcon);
-
-        thumb.appendChild(img);
-        thumb.appendChild(playWrap);
-
+        img.addEventListener('error', () => img.remove(), { once: true });
+        img.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+        thumb.prepend(img);
         card.href = link;
-        statusEl.textContent = status;
+        statusEl.textContent = 'Latest video';
         titleEl.textContent = title;
       };
 
-      renderVideo(fallbackVideo);
-
       try {
-        const res = await fetch(feed, { cache: 'no-cache' });
+        const res = await fetch('/youtube-feed.xml', { cache: 'no-cache' });
         if (!res.ok) return;
         const xml = await res.text();
         const doc = new DOMParser().parseFromString(xml, 'text/xml');
         if (doc.querySelector('parsererror')) return;
 
+        const minDate = new Date('2026-05-01');
         for (const entry of doc.querySelectorAll('entry')) {
+          const videoId = entry.querySelector('id')?.textContent.match(/^yt:video:([A-Za-z0-9_-]{11})$/)?.[1];
+          const title = entry.querySelector('title')?.textContent.trim();
+          const publishedAt = new Date(entry.querySelector('published')?.textContent || '');
+          if (!videoId || !title || !(publishedAt >= minDate)) continue;
+          if (/(canlı\s*yayın[ıi]?|live\s*stream)$/i.test(title)) continue;
 
-        // YouTube RSS uses <yt:videoId> (namespaced). The <id> tag
-        // contains "yt:video:VIDEO_ID" — we extract from there to avoid
-        // namespace parsing pitfalls.
-        const rawId = entry.querySelector('id')?.textContent || '';
-        const videoIdMatch = rawId.match(/yt:video:([A-Za-z0-9_-]{11})/);
-        const videoId = videoIdMatch ? videoIdMatch[1] : null;
-
-        const title = entry.querySelector('title')?.textContent || '';
-        const link = entry.querySelector('link')?.getAttribute('href') || '';
-        const publishedAt = new Date(entry.querySelector('published')?.textContent || 0);
-
-        // Whitelist video ID (must be exactly 11 chars, alphanum + - + _)
-        if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) continue;
-        if (!title) continue;
-
-        // Skip YouTube's auto-titled empty live streams ("X Canlı Yayını", "X Live Stream")
-        // and anything published before this channel's real-content era.
-        const MIN_DATE = new Date('2026-05-01');
-        const isAutoLiveTitle = /(canlı\s*yayın[ıi]?|live\s*stream)$/i.test(title.trim());
-        if (isAutoLiveTitle) continue;
-        if (!Number.isFinite(publishedAt.getTime()) || publishedAt < MIN_DATE) continue;
-
-        // Only accept https YouTube links
-        const safeLink = /^https:\/\/(www\.)?youtube\.com\//.test(link)
-          ? link
-          : `https://www.youtube.com/watch?v=${videoId}`;
-
-        renderVideo({ videoId, title, link: safeLink, status: 'Latest video' });
-        break;
+          const shortsUrl = `https://www.youtube.com/shorts/${videoId}`;
+          const sourceUrl = entry.querySelector('link[rel="alternate"]')?.getAttribute('href');
+          const link = sourceUrl === shortsUrl ? shortsUrl : `https://www.youtube.com/watch?v=${videoId}`;
+          renderVideo({ videoId, title, link });
+          break;
         }
-      } catch (e) { /* silent fail — keep fallback video */ }
+      } catch (e) { /* keep the static channel link */ }
     })();

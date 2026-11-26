@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tota Labs — Indie iOS Developer</title>
-  <meta name="description" content="Turning random ideas into apps. iOS apps and tools by Tota Labs.">
+  <title>Tota Labs | Indie Apps, Games &amp; Tools</title>
+  <meta name="description" content="Indie apps, games, and tools by Tota Labs. Meet Mahalle, a neighborhood shop simulator in development.">
   <meta name="google-site-verification" content="tm0TRCMGnR0qVVEv2J3q72Yfda4okqxK7jgFjGR9N6Y">
   <link rel="canonical" href="https://www.tota-labs.com/">
   <link rel="icon" href="logo.png" type="image/png">
@@ -14,8 +14,8 @@
   <!-- Open Graph (Facebook, LinkedIn, WhatsApp, iMessage, Slack) -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.tota-labs.com/">
-  <meta property="og:title" content="Tota Labs — Indie iOS Developer">
-  <meta property="og:description" content="Turning random ideas into apps.">
+  <meta property="og:title" content="Tota Labs | Indie Apps, Games &amp; Tools">
+  <meta property="og:description" content="Indie apps, games, and tools by Tota Labs. Meet Mahalle, a neighborhood shop simulator in development.">
   <meta property="og:image" content="https://www.tota-labs.com/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,8 +25,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@tota_labs">
   <meta name="twitter:creator" content="@tota_labs">
-  <meta name="twitter:title" content="Tota Labs — Indie iOS Developer">
-  <meta name="twitter:description" content="Turning random ideas into apps.">
+  <meta name="twitter:title" content="Tota Labs | Indie Apps, Games &amp; Tools">
+  <meta name="twitter:description" content="Indie apps, games, and tools by Tota Labs. Meet Mahalle, a neighborhood shop simulator in development.">
   <meta name="twitter:image" content="https://www.tota-labs.com/og-image.png">
 
   <!-- Structured data — helps Google understand who this is -->
@@ -63,22 +63,24 @@
   <link rel="stylesheet" href="/site.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="layout">
 
     <!-- ── SIDEBAR ── -->
     <aside class="sidebar">
-      <div class="avatar-wrap">
-        <div class="avatar">
-          <img src="logo.png" alt="Tota Labs logo" width="104" height="104" fetchpriority="high">
+      <header class="brand">
+        <div class="avatar-wrap">
+          <div class="avatar">
+            <img src="logo.png" alt="" width="104" height="104">
+          </div>
         </div>
-      </div>
-      <h1 class="name">Tota Labs</h1>
-      <p class="role">Indie Developer</p>
-      <p class="bio">
-        Turning random ideas into apps.
-      </p>
+        <div>
+          <h1 class="name">Tota Labs</h1>
+          <p class="role">Indie developer</p>
+        </div>
+      </header>
 
-      <div class="links">
+      <nav class="links" aria-label="Tota Labs links">
         <a class="link-pill" href="https://x.com/tota_labs" target="_blank" rel="noopener">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           <span class="label">@tota_labs</span>
@@ -109,11 +111,11 @@
           <span class="label">Email</span>
           <span class="arrow">→</span>
         </a>
-      </div>
+      </nav>
 
       <!-- LATEST YOUTUBE — auto-fills from the channel feed when available -->
       <a id="yt-card" class="yt-card" href="https://www.youtube.com/@TotaLabs" target="_blank" rel="noopener">
-        <div class="yt-thumb" id="yt-thumb">
+        <div class="yt-thumb" id="yt-thumb" aria-hidden="true">
           <div class="yt-play">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
           </div>
@@ -129,12 +131,24 @@
     </aside>
 
     <!-- ── MAIN ── -->
-    <main class="main">
+    <main class="main" id="main-content" tabindex="-1">
+      <section class="mahalle-feature" aria-labelledby="mahalle-title">
+        <img class="mahalle-cover" src="/mahalle-cover.jpg" alt="" width="1500" height="844" fetchpriority="high">
+        <div class="mahalle-copy">
+          <p class="mahalle-status" id="mahalle-status">In development</p>
+          <h2 id="mahalle-title">Mahalle</h2>
+          <p>Run a neighborhood b&uuml;fe. Keep the shelves stocked, make the orders, and get to know your regulars.</p>
+          <button class="steam-wishlist" type="button" aria-describedby="mahalle-status" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Wishlist on Steam
+          </button>
+        </div>
+      </section>
 
       <h2 class="section-title">Products</h2>
       <section class="studio" id="product-studio" aria-label="Tota Labs product wall">
         <div class="studio-topbar">
-          <span class="studio-kicker">8 projects · grouped by type</span>
+          <span class="studio-kicker">8 projects</span>
           <div class="view-toggle" role="group" aria-label="Change product view">
             <button class="active" type="button" data-view="focus">Focus</button>
             <button type="button" data-view="wall">Wall</button>
@@ -200,17 +214,17 @@
         </div>
 
         <div class="product-canvas" role="group" aria-label="Product icons">
-          <div class="floating-app active" data-product="cicho" role="button" tabindex="0" aria-label="Open Cicho details"><img src="cicho.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="ozaio" role="button" tabindex="0" aria-label="Open Ozaio details"><img src="ozaio.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="neural" role="button" tabindex="0" aria-label="Open Neural Blitz details"><img src="neural-blitz.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="simitci" role="button" tabindex="0" aria-label="Open Simitçi Simülasyonu details"><img src="simitci-rush-small.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="finance" role="button" tabindex="0" aria-label="Open Tota Finance details"><img src="tota-finance.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="flo" role="button" tabindex="0" aria-label="Open Flo details"><img src="tota-finance.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="fornow" role="button" tabindex="0" aria-label="Open ForNow details"><img src="fornow-small.png" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
-          <div class="floating-app" data-product="perihelix" role="button" tabindex="0" aria-label="Open Perihelix details"><img src="perihelix.svg" alt="" width="78" height="78" loading="lazy" decoding="async"></div>
+          <button class="floating-app active" data-product="cicho" type="button" aria-label="Open Cicho details"><img src="cicho.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="ozaio" type="button" aria-label="Open Ozaio details"><img src="ozaio.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="neural" type="button" aria-label="Open Neural Blitz details"><img src="neural-blitz.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="simitci" type="button" aria-label="Open Simitçi Simülasyonu details"><img src="simitci-rush-small.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="finance" type="button" aria-label="Open Tota Finance details"><img src="tota-finance.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="flo" type="button" aria-label="Open Flo details"><img src="tota-finance.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="fornow" type="button" aria-label="Open ForNow details"><img src="fornow-small.png" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
+          <button class="floating-app" data-product="perihelix" type="button" aria-label="Open Perihelix details"><img src="perihelix.svg" alt="" width="78" height="78" loading="lazy" decoding="async"></button>
         </div>
 
-        <article class="focus-panel" aria-live="polite">
+        <article class="focus-panel" tabindex="-1" aria-labelledby="detail-title" aria-live="polite">
           <div class="detail-head">
             <div class="detail-icon"><img id="detail-icon" src="cicho.png" alt="" width="58" height="58" decoding="async"></div>
             <div>
@@ -236,7 +250,7 @@
       <a class="shipped-strip" href="https://apps.apple.com/pl/app/perihelix/id6786785305" target="_blank" rel="noopener" aria-label="View Perihelix on the App Store">
         <img class="shipped-icon" src="perihelix.svg" alt="" width="36" height="36" loading="lazy" decoding="async">
         <span class="shipped-copy">
-          <span class="shipped-label">Recently shipped</span>
+          <span class="shipped-label">Arcade spotlight</span>
           <span class="shipped-title"><strong>Perihelix</strong> is live on the App Store</span>
         </span>
         <span class="shipped-arrow" aria-hidden="true">→</span>
