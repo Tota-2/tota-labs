@@ -95,16 +95,16 @@
       };
 
       const studio = document.getElementById('product-studio');
-      const detailPanel = studio?.querySelector('.focus-panel');
-      const tabs = [...document.querySelectorAll('.product-tab')];
-      const floatingApps = [...document.querySelectorAll('.floating-app')];
+      if (!studio) return;
+      const detailPanel = studio.querySelector('.focus-panel');
+      const productButtons = [...studio.querySelectorAll('button[data-product]')];
       const detailIcon = document.getElementById('detail-icon');
       const detailTitle = document.getElementById('detail-title');
       const detailTagline = document.getElementById('detail-tagline');
       const detailDesc = document.getElementById('detail-desc');
       const detailMeta = document.getElementById('detail-meta');
       const detailAction = document.getElementById('detail-action');
-      const viewButtons = [...document.querySelectorAll('[data-view]')];
+      const viewButtons = [...studio.querySelectorAll('[data-view]')];
       const storeIcon = detailAction?.querySelector('svg');
       const storeCopy = detailAction?.querySelector('.app-store-copy');
       const storeLabel = storeCopy?.querySelector('strong');
@@ -115,24 +115,20 @@
           button.classList.toggle('active', selected);
           button.setAttribute('aria-pressed', String(selected));
         });
-        studio?.classList.toggle('wall', view === 'wall');
+        studio.classList.toggle('wall', view === 'wall');
       };
 
       const selectProduct = (id) => {
         const product = products[id];
-        if (!product || !detailIcon || !detailTitle || !detailTagline || !detailDesc || !detailMeta || !detailAction || !storeLabel) return;
+        if (!product || !detailPanel || !detailIcon || !detailTitle || !detailTagline || !detailDesc || !detailMeta || !detailAction || !storeLabel) return;
 
-        tabs.forEach((tab) => {
-          const selected = tab.dataset.product === id;
-          tab.classList.toggle('active', selected);
-          tab.setAttribute('aria-pressed', String(selected));
-        });
-        floatingApps.forEach((app) => {
-          const selected = app.dataset.product === id;
-          app.classList.toggle('active', selected);
-          app.setAttribute('aria-pressed', String(selected));
+        productButtons.forEach((button) => {
+          const selected = button.dataset.product === id;
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-pressed', String(selected));
         });
 
+        detailPanel.dataset.product = id;
         detailIcon.src = product.icon;
         detailIcon.alt = '';
         detailTitle.textContent = product.title;
@@ -147,7 +143,9 @@
           detailMeta.appendChild(pill);
         });
 
-        const isAppStore = product.href.includes('apps.apple.com');
+        const productUrl = product.href ? new URL(product.href) : null;
+        const isAppStore = productUrl?.origin === 'https://apps.apple.com';
+        const hasPublicLink = isAppStore || productUrl?.origin === 'https://tota-finance.com';
         detailAction.classList.toggle('app-store-badge', isAppStore);
         if (isAppStore) {
           const storeName = product.meta.includes('Mac App Store') ? 'Mac App Store' : 'App Store';
@@ -158,9 +156,9 @@
           detailAction.textContent = product.action;
           detailAction.removeAttribute('aria-label');
         }
-        detailAction.classList.toggle('disabled', !product.href);
-        if (product.href) {
-          detailAction.href = product.href;
+        detailAction.hidden = !hasPublicLink;
+        if (hasPublicLink) {
+          detailAction.href = productUrl.href;
           detailAction.setAttribute('target', '_blank');
           detailAction.setAttribute('rel', 'noopener');
         } else {
@@ -170,12 +168,13 @@
         }
       };
 
-      [...tabs, ...floatingApps].forEach((button) => {
+      productButtons.forEach((button) => {
         button.addEventListener('click', () => {
+          const fromGallery = studio.classList.contains('wall');
           selectProduct(button.dataset.product);
           setView('focus');
           const bounds = detailPanel?.getBoundingClientRect();
-          if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
+          if (bounds && (fromGallery || bounds.top < 0 || bounds.bottom > window.innerHeight)) {
             detailPanel.focus({ preventScroll: true });
             detailPanel.scrollIntoView({ block: 'nearest' });
           }
@@ -194,7 +193,7 @@
 
     (async () => {
       try {
-        const res = await fetch('/latest-update.json', { cache: 'no-cache' });
+        const res = await fetch('/latest-update.json', { cache: 'no-cache', redirect: 'error' });
         if (!res.ok) return;
         const update = await res.json();
 
@@ -240,7 +239,7 @@
       };
 
       try {
-        const res = await fetch('/youtube-feed.xml', { cache: 'no-cache' });
+        const res = await fetch('/youtube-feed.xml', { cache: 'no-cache', redirect: 'error' });
         if (!res.ok) return;
         const xml = await res.text();
         const doc = new DOMParser().parseFromString(xml, 'text/xml');
