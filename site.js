@@ -19,6 +19,70 @@
     })();
 
     (() => {
+      const hero = document.querySelector('.mahalle-feature');
+      const daylight = hero?.querySelector('.mahalle-daylight');
+      const controls = hero?.querySelector('.hero-scenes');
+      const motion = controls?.querySelector('.scene-motion');
+      if (!daylight || !controls || !motion) return;
+
+      const scenes = [...controls.querySelectorAll('[data-show-scene]')];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let autoplay = !reducedMotion.matches;
+      let visible = true;
+      let timer;
+
+      const showScene = (scene) => {
+        hero.dataset.scene = scene;
+        scenes.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.showScene === scene)));
+      };
+
+      const updatePlayback = () => {
+        clearTimeout(timer);
+        const playing = autoplay && visible && !document.hidden && !reducedMotion.matches;
+        hero.classList.toggle('is-playing', playing);
+        motion.hidden = reducedMotion.matches;
+        motion.dataset.playing = String(autoplay);
+        const label = autoplay ? 'Pause scene animation' : 'Play scene animation';
+        motion.setAttribute('aria-label', label);
+        motion.title = label;
+        if (playing) {
+          timer = setTimeout(() => {
+            showScene(hero.dataset.scene === 'night' ? 'day' : 'night');
+            updatePlayback();
+          }, 14000);
+        }
+      };
+
+      // Keep the dusk cover usable when the second scene cannot load.
+      daylight.decode().then(() => {
+        scenes.forEach((button) => {
+          button.addEventListener('click', () => {
+            autoplay = false;
+            showScene(button.dataset.showScene);
+            updatePlayback();
+          });
+        });
+        motion.addEventListener('click', () => {
+          autoplay = !autoplay;
+          updatePlayback();
+        });
+        document.addEventListener('visibilitychange', updatePlayback);
+        reducedMotion.addEventListener('change', updatePlayback);
+
+        const observer = new IntersectionObserver(([entry]) => {
+          const inFrame = entry.intersectionRatio >= 0.15;
+          if (visible === inFrame) return;
+          visible = inFrame;
+          updatePlayback();
+        }, { threshold: 0.15 });
+        observer.observe(hero);
+        controls.hidden = false;
+        hero.classList.add('has-scenes');
+        updatePlayback();
+      }).catch(() => {});
+    })();
+
+    (() => {
       const products = {
         cicho: {
           title: 'Cicho',
