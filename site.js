@@ -1,17 +1,17 @@
 
     (() => {
-      const video = document.getElementById('yt-card');
       const sidebar = document.querySelector('.sidebar');
+      const videos = sidebar?.querySelector('.video-previews');
       const links = sidebar?.querySelector('.links');
       const main = document.querySelector('main');
       const footer = document.querySelector('.footer');
-      if (!video || !links || !main || !footer) return;
+      if (!videos || !links || !main || !footer) return;
       const mobile = matchMedia('(max-width: 900px)');
       const placeSidebarLinks = () => {
         if (mobile.matches) {
-          footer.before(links, video);
+          footer.before(links, videos);
         } else {
-          sidebar.append(links, video);
+          sidebar.append(links, videos);
         }
       };
       mobile.addEventListener('change', placeSidebarLinks);
@@ -109,7 +109,7 @@
           href: 'https://apps.apple.com/pl/app/neural-blitz/id6772118304'
         },
         simitci: {
-          title: 'Simitçi Simülasyonu',
+          title: 'Simitci Simulation',
           icon: 'simitci-rush-small.png',
           desc: 'A mobile Istanbul shop simulator about serving customers, managing stock, setting prices, upgrading your stand, and surviving the daily rush.',
           meta: 'iOS game',
@@ -256,7 +256,7 @@
       });
 
       setView('focus');
-      selectProduct('cicho');
+      selectProduct(studio.dataset.featuredProduct);
     })();
 
     (async () => {

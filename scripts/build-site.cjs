@@ -7,7 +7,8 @@ const output = path.join(root, 'public');
 const files = [
   'index.html', '404.html', 'site.css', 'site.js', 'robots.txt', 'sitemap.xml', 'app-ads.txt', 'latest-update.json',
   'logo.png', 'og-image.png', 'cicho.png', 'ozaio.png', 'neural-blitz.png',
-  'simitci-rush-small.png', 'tota-finance.png', 'fornow-small.png', 'perihelix.svg', 'mahalle-cover.jpg', 'mahalle-daylight.jpg'
+  'simitci-rush-small.png', 'tota-finance.png', 'fornow-small.png', 'perihelix.svg', 'mahalle-cover.jpg', 'mahalle-daylight.jpg',
+  'tiktok-mahalle-park.jpg'
 ];
 fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
